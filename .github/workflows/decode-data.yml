@@ -1,0 +1,28 @@
+name: decode-data
+
+on:
+  push:
+    paths:
+      - 'fm/*.b64'
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode base64 files into binary
+        run: |
+          set -e
+          git config user.name "data-decoder"
+          git config user.email "data-decoder@users.noreply.github.com"
+          for f in fm/*.b64; do
+            out="${f%.b64}"
+            base64 -d "$f" > "$out"
+            git add "$out"
+            ls -l "$out"
+          done
+          git commit -m "decode fm data [skip ci]" || echo "nothing to commit"
+          git push
